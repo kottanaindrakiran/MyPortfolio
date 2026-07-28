@@ -1,0 +1,24 @@
+# Normalise text in the repo, check out with the platform's native endings.
+* text=auto
+
+# Binary assets — never touch these. Committed from Windows, built on Linux.
+*.jpg   binary
+*.jpeg  binary
+*.png   binary
+*.avif  binary
+*.webp  binary
+*.woff2 binary
+*.ttf   binary
+*.pdf   binary
+*.ico   binary
+
+# Keep shell-ish and config files LF regardless of platform.
+*.js    text eol=lf
+*.mjs   text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+*.svg   text eol=lf
+*.xml   text eol=lf
+*.txt   text eol=lf

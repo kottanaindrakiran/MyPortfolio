@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Generated assets — rebuilt by `npm run assets` on every build.
+# public/frames/ is ~13 MB of derived AVIF/WebP/JPG variants; assect/ is the
+# committed source it is generated from.
+public/frames/
+# Subset copies produced by scripts/subset-fonts.js. The full source woff2
+# files live in fonts-src/ and ARE committed.
+public/fonts/
+public/og-image.jpg
+src/generated/
+
+# Local scratch used while developing/verifying (headless browser profiles,
+# screenshots, probe scripts). Never part of the project.
+_shot/
+_*.mjs
+*.local.*
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Vercel
+.vercel/
