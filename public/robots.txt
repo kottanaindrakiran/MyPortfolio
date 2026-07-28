@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://myportfolio-kottanaindrakiran.vercel.app/sitemap.xml
+Sitemap: https://kottanaindrakiran.vercel.app/sitemap.xml

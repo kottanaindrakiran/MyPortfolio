@@ -15,11 +15,11 @@
        sequence. Absolute URLs because crawlers do not resolve relative ones. -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kottana Indra Kiran" />
-  <meta property="og:url" content="https://myportfolio-kottanaindrakiran.vercel.app/" />
+  <meta property="og:url" content="https://kottanaindrakiran.vercel.app/" />
   <meta property="og:title" content="Kottana Indra Kiran - Full Stack Developer &amp; AI Engineer" />
   <meta property="og:description" content="Full Stack Developer and AI Engineer in Visakhapatnam, India. RAG pipelines, real-time platforms, and shipped products." />
-  <meta property="og:image" content="https://myportfolio-kottanaindrakiran.vercel.app/og-image.jpg" />
-  <meta property="og:image:secure_url" content="https://myportfolio-kottanaindrakiran.vercel.app/og-image.jpg" />
+  <meta property="og:image" content="https://kottanaindrakiran.vercel.app/og-image.jpg" />
+  <meta property="og:image:secure_url" content="https://kottanaindrakiran.vercel.app/og-image.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -30,9 +30,10 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Kottana Indra Kiran - Full Stack Developer &amp; AI Engineer" />
   <meta name="twitter:description" content="Full Stack Developer and AI Engineer in Visakhapatnam, India. RAG pipelines, real-time platforms, and shipped products." />
-  <meta name="twitter:image" content="https://myportfolio-kottanaindrakiran.vercel.app/og-image.jpg" />
+  <meta name="twitter:image" content="https://kottanaindrakiran.vercel.app/og-image.jpg" />
   <meta name="twitter:image:alt" content="Black and white portrait of Kottana Indra Kiran, captioned Full Stack Developer and AI Engineer, Visakhapatnam, India." />
 
+  <link rel="canonical" href="https://kottanaindrakiran.vercel.app/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
   <!-- GSAP is the only third-party origin. On a 150ms-RTT connection the DNS +
@@ -97,6 +98,13 @@
 
   <!-- Desktop-only cursor follower. JS never activates it on touch devices. -->
   <div class="cursor" id="cursor" aria-hidden="true"></div>
+
+  <!--
+    The page's only WebGL surface. Fixed, full-viewport, behind all content and
+    above the page background. Stays empty (and three.js is never fetched) on
+    mobile and under prefers-reduced-motion — see main.js.
+  -->
+  <div class="bg-layer" id="bg-canvas" aria-hidden="true"></div>
 
   <header class="topbar">
     <a class="topbar__mark" href="#hero" data-cursor="link">KIK</a>
@@ -438,6 +446,10 @@
       duplicated once and translated by exactly -50% so the loop is seamless.
     -->
     <div class="marquee" data-marquee aria-hidden="true">
+      <!-- Two nested elements on purpose: the track carries the seamless -50%
+           loop, the shift wrapper carries the scroll parallax. Sharing one
+           element would mean two tweens fighting over one transform. -->
+      <div class="marquee__shift" data-marquee-shift>
       <div class="marquee__track" data-marquee-track>
         <span class="marquee__group">
           <span>Java</span><span>Python</span><span>TypeScript</span><span>Spring Boot</span>
@@ -451,6 +463,7 @@
           <span>RAG</span><span>LangGraph</span><span>pgvector</span><span>PostgreSQL</span>
           <span>Redis</span><span>Docker</span><span>Computer Vision</span><span>OCR</span>
         </span>
+      </div>
       </div>
     </div>
 
@@ -591,7 +604,8 @@
 
     <!-- ===================== CONTACT ===================== -->
     <section class="contact" id="contact" aria-labelledby="contact-title">
-      <!-- three.js mounts here on desktop. Otherwise it stays an empty div showing a CSS gradient. -->
+      <!-- Static gradient only. The particle field it used to host now lives in
+           the page-wide WebGL layer, so there is a single context. -->
       <div class="contact__bg" id="contact-bg" aria-hidden="true"></div>
 
       <div class="wrap contact__inner">

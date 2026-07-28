@@ -334,6 +334,64 @@ function initScrollProgress() {
   });
 }
 
+/* ---------------------------------------------------------------- parallax */
+
+/**
+ * Transform-only depth cues. All three are `y`/`z` on elements that already
+ * have their own compositor layer from the reveal animations, so none of this
+ * touches layout.
+ *
+ * The whole function is inside the reduced-motion guard in
+ * initScrollAnimations, so it simply never runs when motion is off.
+ */
+function initParallax() {
+  // Headings drift slower than the page, which reads as them sitting further back.
+  gsap.utils.toArray('[data-split]').forEach((heading) => {
+    const section = heading.closest('section');
+    if (!section) return;
+    gsap.fromTo(
+      heading,
+      { yPercent: -6 },
+      {
+        yPercent: 6,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      }
+    );
+  });
+
+  /* The card z-lift is NOT here — it is folded into the reveal tween in
+     initCards(). Giving each card its own scrubbed trigger meant seven extra
+     ScrollTriggers whose layout reads cost ~130ms of TBT between them, to
+     animate the same property over the same moment the reveal already covers. */
+
+  /* The marquee drifts against the scroll direction. Applied to the shift
+     wrapper, never the track — the track carries the seamless -50% loop and
+     two tweens on one transform would fight. */
+  const shift = document.querySelector('[data-marquee-shift]');
+  if (shift) {
+    gsap.fromTo(
+      shift,
+      { x: 70 },
+      {
+        x: -70,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: document.querySelector('[data-marquee]'),
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.8,
+        },
+      }
+    );
+  }
+}
+
 /* ----------------------------------------------------------------- reveals */
 
 function initReveals() {
@@ -365,7 +423,11 @@ function initCards() {
   const cards = gsap.utils.toArray('[data-card]');
   if (!cards.length) return;
 
-  gsap.set(cards, { y: 36 });
+  // `z` rides along with the reveal: the grid carries `perspective` for the
+  // pointer tilt, so the cards genuinely come forward in depth rather than just
+  // scaling. Folding it in here keeps it to one batched trigger instead of one
+  // scrubbed trigger per card.
+  gsap.set(cards, { y: 36, z: -90 });
 
   // Batched so cards that scroll into view together animate together, rather
   // than each firing its own independent trigger.
@@ -376,6 +438,7 @@ function initCards() {
       gsap.to(batch, {
         opacity: 1,
         y: 0,
+        z: 0,
         duration: 0.85,
         ease: 'power3.out',
         stagger: 0.09,
@@ -467,6 +530,7 @@ export function initScrollAnimations({ sequence, reducedMotion }) {
   initNavActive();
   initReveals();
   initCards();
+  initParallax();
   initSkills();
   initStats();
 

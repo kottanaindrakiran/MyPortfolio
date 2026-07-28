@@ -115,10 +115,45 @@ async function boot() {
     initInteractions();
   }
 
-  // three.js is desktop-only and lazy: the module isn't even fetched otherwise.
+  /**
+   * The WebGL background layer. Desktop only, and lazily imported so the module
+   * is never even fetched anywhere else.
+   *
+   * Mobile is excluded on payload grounds rather than frame rate. three.js is
+   * ~116 KB gzipped; it is currently not in the mobile bundle at all, so
+   * enabling this layer there would add nearly 2x the 60 KB budget for the
+   * feature and push the mobile total from ~507 KB past the 600 KB target. No
+   * amount of particle-count tuning changes that — the cost is the library, not
+   * the geometry. Mobile keeps the CSS gradient.
+   */
   if (allowWebGL) {
-    const { initContactScene } = await import('./modules/contactScene.js');
-    initContactScene(document.getElementById('contact-bg'));
+    /* Created on demand, not at boot. Bringing up a WebGL context and
+       compiling its programs is a ~300-500ms one-off; awaited inline it landed
+       mid-scroll while the frame sequence was still streaming, and cost ~10
+       extra long frames on that first pass.
+       Gating on ABOUT approaching means it happens exactly once, a viewport
+       ahead of the point where the layer first becomes visible, and never
+       competes with the hero. */
+    const startLayer = () => {
+      import('./modules/backgroundScene.js')
+        .then(({ initBackgroundScene }) => initBackgroundScene())
+        .catch(() => {}); // decorative; a failure here must never break the page
+    };
+
+    const about = document.getElementById('about');
+    if (about && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          startLayer();
+        },
+        { rootMargin: '100% 0px 0px 0px' }
+      );
+      io.observe(about);
+    } else {
+      startLayer();
+    }
   }
 
   if (import.meta.env?.DEV) {
