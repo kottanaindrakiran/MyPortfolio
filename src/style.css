@@ -1,0 +1,1345 @@
+/* ==========================================================================
+   Kottana Indra Kiran - portfolio
+   Hand-written CSS. Mobile-first. Breakpoints: 768px, 1200px.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Self-hosted fonts
+   Files live in /public/fonts so they keep a stable, preloadable URL.
+   Both are variable fonts, so one file covers the whole weight range.
+   -------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin-var.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin-ext-var.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin-var.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin-ext-var.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* --------------------------------------------------------------------------
+   2. Tokens
+   -------------------------------------------------------------------------- */
+
+:root {
+  --bg: #0a0a0a;
+  --fg: #f5f5f5;
+  /* Both of these composite over --bg and are checked against WCAG AA (4.5:1)
+     for small text, because that is what they are used for — 12px uppercase
+     labels. --faint was 0.32, which lands at 2.65:1; 0.50 gives 4.98:1. */
+  --muted: rgba(245, 245, 245, 0.52); /* 5.29:1 on --bg */
+  --faint: rgba(245, 245, 245, 0.5); /* 4.98:1 on --bg */
+  --line: rgba(245, 245, 245, 0.13);
+  --line-strong: rgba(245, 245, 245, 0.28);
+
+  /* The single accent. 6.4:1 on --bg, so it passes AA as body-size text. */
+  --accent: #ff5c35;
+
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Fluid gutter: 24px at 375px, up to 80px on wide screens. */
+  --gutter: clamp(1.5rem, 5vw, 5rem);
+  --measure: 62ch;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --------------------------------------------------------------------------
+   3. Reset + base
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--bg);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Lenis drives scrolling; native smooth-scroll would fight it. Only used as a
+   fallback when Lenis is skipped (reduced motion). */
+html.reduced-motion {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* Lenis sets this while it controls the scroll position. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+img,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+strong {
+  font-weight: 600;
+}
+
+::selection {
+  background: var(--accent);
+  color: #0a0a0a;
+}
+
+/* --------------------------------------------------------------------------
+   4. Accessibility utilities
+   -------------------------------------------------------------------------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  padding: 0.75rem 1.25rem;
+  background: var(--accent);
+  color: #0a0a0a;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transform: translateY(-120%);
+  transition: transform 0.2s var(--ease);
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   5. Layout primitives
+   -------------------------------------------------------------------------- */
+
+.wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: clamp(6rem, 16vh, 12rem);
+  border-top: 1px solid var(--line);
+}
+
+.section__index {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: clamp(2rem, 6vh, 4rem);
+}
+
+.section__title {
+  font-size: clamp(2.25rem, 8vw, 5rem);
+  margin-bottom: clamp(2.5rem, 7vh, 5rem);
+}
+
+/* --------------------------------------------------------------------------
+   6. Loading line
+   A 2px bar pinned to the top. scaleX is cheap and composites on the GPU.
+   -------------------------------------------------------------------------- */
+
+.loader {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 150;
+  background: rgba(245, 245, 245, 0.06);
+  transition: opacity 0.5s var(--ease);
+}
+.loader[data-done='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.loader__bar {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s linear;
+}
+
+/* --------------------------------------------------------------------------
+   6b. Scroll progress line
+   Sits in the same 2px band as the loader, which has faded out by the time
+   there is anything to track. scaleX only — no layout, no paint.
+   -------------------------------------------------------------------------- */
+
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 140;
+  pointer-events: none;
+}
+.scroll-progress__bar {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+
+/* No scroll choreography under reduced motion, so no indicator for it either. */
+html.reduced-motion .scroll-progress {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. Cursor follower (desktop only; JS adds .has-cursor)
+   -------------------------------------------------------------------------- */
+
+.cursor {
+  display: none;
+}
+html.has-cursor .cursor {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 160;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 1px solid var(--fg);
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  will-change: transform;
+  transition: width 0.3s var(--ease), height 0.3s var(--ease),
+    margin 0.3s var(--ease), background-color 0.3s var(--ease),
+    opacity 0.3s var(--ease);
+}
+html.has-cursor .cursor[data-active='true'] {
+  width: 68px;
+  height: 68px;
+  margin: -34px 0 0 -34px;
+  background: var(--fg);
+}
+
+/* Hide the native cursor only where the follower actually replaces it. */
+html.has-cursor,
+html.has-cursor a {
+  cursor: none;
+}
+
+/* --------------------------------------------------------------------------
+   8. Top bar
+   -------------------------------------------------------------------------- */
+
+.topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem var(--gutter);
+  mix-blend-mode: difference;
+}
+
+.topbar__mark {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+}
+
+.topbar__nav {
+  display: none;
+}
+
+.topbar__nav a {
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg);
+  opacity: 0.7;
+  transition: opacity 0.25s var(--ease);
+}
+.topbar__nav a:hover,
+.topbar__nav a:focus-visible {
+  opacity: 1;
+}
+/* Current section. Driven by ScrollTrigger, not :target, so it tracks scroll
+   position rather than the last clicked anchor. */
+.topbar__nav a[data-active='true'] {
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   9. Hero + frame sequence
+   The scroll track is the section height; .hero__sticky does the pinning with
+   plain CSS sticky, which stays in sync with Lenis without a GSAP pin.
+   -------------------------------------------------------------------------- */
+
+/* Mobile: 1.25 viewports, i.e. 0.25vh of actual scroll drives the whole
+   sequence. Desktop is 1.75 in the 768px block. The sequence always maps
+   0->1 across whatever range this leaves, so shortening the track only
+   changes frames-per-pixel — never the lerp or the cross-fade. */
+.hero {
+  position: relative;
+  height: 125dvh;
+}
+
+/* Reduced motion: one static frame, one viewport, no scroll track. */
+html.reduced-motion .hero {
+  height: 100dvh;
+}
+
+.hero__sticky {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Explicit paint order inside .hero__sticky: canvas, then the global scrim,
+   then the type. Previously this relied on DOM order alone. */
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+/* Broad base scrim over the whole frame. */
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(10, 10, 10, 0.92) 0%, rgba(10, 10, 10, 0.34) 42%, rgba(10, 10, 10, 0) 72%),
+    linear-gradient(to right, rgba(10, 10, 10, 0.6) 0%, rgba(10, 10, 10, 0) 58%);
+}
+
+/* z-index (with position) makes this a stacking context, which is what keeps
+   the ::before scrim below at z-index -1 behind the TEXT but still above the
+   canvas. Without the stacking context it would slide behind the canvas. */
+.hero__overlay {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(6.5rem, 15vh, 9rem);
+  will-change: transform, opacity;
+}
+
+/* Dedicated scrim behind the text block only, strong enough to hold AA contrast
+   over the brightest part of any frame in the sequence.
+   Mobile: the face fills the frame, so this is a long vertical falloff across
+   the bottom band. The top bleed is deliberately generous — a short ramp shows
+   up as a visible horizontal edge against a bright cheek. */
+.hero__overlay::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -7rem -2rem -3rem -2rem;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(8, 8, 8, 0.96) 0%,
+    rgba(8, 8, 8, 0.93) 44%,
+    rgba(8, 8, 8, 0.66) 68%,
+    rgba(8, 8, 8, 0.24) 87%,
+    rgba(8, 8, 8, 0) 100%
+  );
+}
+
+.hero__eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.hero__title {
+  font-size: clamp(2.5rem, 12.5vw, 4rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  margin-bottom: 1.25rem;
+}
+.hero__line {
+  display: block;
+}
+
+.hero__role {
+  font-size: clamp(0.9375rem, 2.4vw, 1.25rem);
+  color: var(--fg);
+  letter-spacing: 0.01em;
+}
+
+/* Scroll-driven role cycle. The stack is a fixed-height window so swapping an
+   item never reflows the line below, and overflow:hidden masks the slide. */
+.hero__roles {
+  position: relative;
+  display: block;
+  height: 1.5em;
+  overflow: hidden;
+}
+.hero__role-item {
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  /* Initial state lives in CSS, not GSAP, so a failed CDN load leaves one
+     legible role rather than five stacked on top of each other. */
+  opacity: 0;
+}
+.hero__role-item:first-child {
+  opacity: 1;
+}
+
+/* While cycling, the static line is the accessible label only. */
+html.anim .hero__role-static {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Reduced motion: no cycling at all, just the combined title. */
+html.reduced-motion .hero__roles {
+  display: none;
+}
+
+/* Scroll hint, centred at the bottom of the hero at every width. Fades on the
+   first bit of scroll (see initHero). */
+.hero__cue {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: clamp(1.75rem, 4vh, 2.75rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-display);
+  font-size: 0.625rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--muted);
+  pointer-events: none;
+}
+.hero__cue-line {
+  display: block;
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(to bottom, rgba(245, 245, 245, 0.05), var(--accent));
+  transform-origin: 50% 0;
+  animation: cue 1.9s var(--ease) infinite;
+}
+@keyframes cue {
+  0%   { transform: scaleY(0); opacity: 0; }
+  35%  { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   10. About
+   -------------------------------------------------------------------------- */
+
+.about__grid {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+}
+
+.about__lede p {
+  font-size: clamp(1.0625rem, 2.6vw, 1.375rem);
+  line-height: 1.55;
+  max-width: var(--measure);
+  color: rgba(245, 245, 245, 0.88);
+}
+.about__lede p + p {
+  margin-top: 1.5rem;
+}
+
+.about__meta {
+  display: grid;
+  gap: 2rem;
+}
+.about__meta dt {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.about__meta dd {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  margin-top: clamp(4rem, 10vh, 7rem);
+  background: var(--line);
+  border-block: 1px solid var(--line);
+}
+
+.stat {
+  background: var(--bg);
+  padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 2vw, 1.75rem);
+}
+
+.stat__num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 7vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.625rem;
+}
+
+.stat__label {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   11. Work cards
+   Six full-viewport panels was ~6 screens of scrolling on its own. This is a
+   reveal-on-scroll grid instead: one column on mobile, two from 768px, with
+   the first two cards spanning both and carrying the heavier type.
+   -------------------------------------------------------------------------- */
+
+.work__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: var(--line);
+  border-block: 1px solid var(--line);
+  /* Gives the per-card rotateX/rotateY somewhere to project into. */
+  perspective: 1400px;
+}
+
+.card {
+  background: var(--bg);
+  padding: clamp(2rem, 5vw, 3rem) clamp(1.25rem, 3vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.card__num {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  margin-bottom: 1.25rem;
+}
+
+.card__title {
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  margin-bottom: 0.625rem;
+}
+
+.card__tagline {
+  font-family: var(--font-display);
+  font-size: clamp(0.875rem, 2.4vw, 1rem);
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+}
+
+.card__body {
+  font-size: clamp(0.9375rem, 2.2vw, 1rem);
+  line-height: 1.62;
+  max-width: var(--measure);
+  color: rgba(245, 245, 245, 0.82);
+  margin-bottom: 1.5rem;
+}
+
+.card__meta {
+  font-size: 0.8125rem;
+  color: var(--faint);
+  letter-spacing: 0.02em;
+  margin-top: auto;
+  padding-top: 0.875rem;
+}
+.card__meta code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+.chips li {
+  padding: 0.375rem 0.8125rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.75rem 0;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--line-strong);
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+  /* Comfortable touch target without a hover dependency. */
+  min-height: 44px;
+}
+.card__arrow {
+  display: inline-block;
+  transition: transform 0.3s var(--ease);
+}
+.card__link:hover,
+.card__link:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.card__link:hover .card__arrow,
+.card__link:focus-visible .card__arrow {
+  transform: translateX(6px);
+}
+
+.work__more {
+  padding-top: clamp(2rem, 5vh, 3rem);
+}
+.work__more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 3vw, 1.25rem);
+  letter-spacing: -0.01em;
+  border-bottom: 1px solid var(--line-strong);
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.work__more a:hover,
+.work__more a:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.work__more a:hover .card__arrow,
+.work__more a:focus-visible .card__arrow {
+  transform: translateX(6px);
+}
+
+/* --------------------------------------------------------------------------
+   11b. Certifications
+   -------------------------------------------------------------------------- */
+
+.cert-feature {
+  padding: clamp(1.75rem, 4vw, 2.5rem);
+  border: 1px solid var(--line-strong);
+  border-left: 2px solid var(--accent);
+  border-radius: 3px;
+  margin-bottom: clamp(2.5rem, 6vh, 4rem);
+  background: rgba(245, 245, 245, 0.02);
+}
+.cert-feature__label {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+.cert-feature__title {
+  font-size: clamp(1.125rem, 3.4vw, 1.75rem);
+  line-height: 1.25;
+  margin-bottom: 1rem;
+  max-width: 46ch;
+}
+.cert-feature__meta {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 60ch;
+}
+
+.certs__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: var(--line);
+  border-block: 1px solid var(--line);
+}
+
+/* Cards are containers, not anchors: several credentials carry two separate
+   links (badge + certificate) and one carries none, so the links are explicit
+   children rather than the card itself being clickable. */
+.cert__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  height: 100%;
+  padding: 1.25rem clamp(1rem, 2.5vw, 1.5rem);
+  background: var(--bg);
+  min-height: 108px;
+}
+
+.cert__name {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.cert__issuer {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.cert__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+.cert__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-height: 32px;
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.25s var(--ease), opacity 0.25s var(--ease);
+}
+.cert__links a:hover,
+.cert__links a:focus-visible {
+  border-bottom-color: var(--accent);
+}
+
+.cert-feature .cert__links {
+  margin-top: 1.5rem;
+  padding-top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   11c. Marquee
+   One transform on the track, looped by translating exactly -50% across a
+   duplicated group. No layout work, no per-item animation.
+   -------------------------------------------------------------------------- */
+
+.marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  padding-block: clamp(1.25rem, 3vh, 2rem);
+  user-select: none;
+}
+.marquee__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.marquee__group {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.marquee__group span {
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 3vw, 1.75rem);
+  letter-spacing: -0.02em;
+  /* 4.98:1. The strip is aria-hidden decoration, but it is still readable text
+     on screen, so it is held to the same AA bar as everything else. */
+  color: rgba(245, 245, 245, 0.5);
+  white-space: nowrap;
+}
+/* Every other keyword in the accent, so the strip has rhythm rather than
+   reading as one grey blur. Full opacity: --accent is 6.48:1 on --bg, but at
+   the 0.72 it used to carry it dropped to 3.73:1. */
+.marquee__group span:nth-child(4n + 2) {
+  color: var(--accent);
+}
+
+/* Reduced motion: no travel. Show a static, clipped row instead. */
+html.reduced-motion .marquee__track {
+  transform: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   12. Skills
+   -------------------------------------------------------------------------- */
+
+.skills__grid {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.skillgroup__name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding-bottom: 0.875rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.skillgroup ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+.skillgroup li {
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 3vw, 1.5rem);
+  letter-spacing: -0.01em;
+  color: rgba(245, 245, 245, 0.9);
+}
+
+.skills__subhead {
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+  margin-top: clamp(4rem, 12vh, 8rem);
+  margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.achievements li {
+  padding: 1.125rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(0.9375rem, 2.2vw, 1.0625rem);
+  line-height: 1.55;
+  color: var(--muted);
+}
+.achievements strong {
+  color: var(--fg);
+}
+
+/* --------------------------------------------------------------------------
+   13. Contact
+   -------------------------------------------------------------------------- */
+
+.contact {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+
+/* Fallback for mobile + reduced motion: a static gradient, no three.js. */
+.contact__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 78% 22%, rgba(245, 245, 245, 0.08) 0%, rgba(245, 245, 245, 0) 65%),
+    radial-gradient(50% 50% at 12% 85%, rgba(245, 245, 245, 0.05) 0%, rgba(245, 245, 245, 0) 70%);
+}
+/* When three.js takes over, its canvas provides the texture instead. */
+.contact__bg[data-three='true'] {
+  background: none;
+}
+.contact__bg canvas {
+  width: 100%;
+  height: 100%;
+}
+/* Scrim over the particle field. A pseudo-element paints after child nodes, so
+   this sits above the WebGL canvas and keeps the type at full contrast. */
+.contact__bg[data-three='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgba(10, 10, 10, 0.95) 0%, rgba(10, 10, 10, 0.78) 42%, rgba(10, 10, 10, 0.25) 100%),
+    linear-gradient(to bottom, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0) 30%);
+}
+
+.contact__inner {
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(5rem, 11vh, 7rem) clamp(2.5rem, 6vh, 4rem);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.contact__title {
+  font-size: clamp(2.75rem, 11vw, 7rem);
+  margin-bottom: clamp(2rem, 5vh, 3.25rem);
+}
+
+.contact__list {
+  border-top: 1px solid var(--line);
+}
+
+.contact__list a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: clamp(1.25rem, 3vh, 2rem) 0;
+  border-bottom: 1px solid var(--line);
+  transition: color 0.25s var(--ease), padding-left 0.35s var(--ease);
+  min-height: 64px; /* large tap target on touch */
+}
+.contact__list a:hover,
+.contact__list a:focus-visible {
+  color: var(--accent);
+}
+
+.contact__label {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.contact__value {
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 5vw, 2rem);
+  letter-spacing: -0.02em;
+  word-break: break-word;
+}
+
+.contact__actions {
+  margin-top: clamp(2.5rem, 6vh, 4rem);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 56px;
+  padding: 1rem 1.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color 0.28s var(--ease), color 0.28s var(--ease),
+    border-color 0.28s var(--ease);
+}
+.btn__icon {
+  display: inline-block;
+  transition: transform 0.28s var(--ease);
+}
+.btn:hover,
+.btn:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0a0a0a;
+}
+.btn:hover .btn__icon,
+.btn:focus-visible .btn__icon {
+  transform: translateY(3px);
+}
+
+.footer {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--line);
+  padding-block: 1.75rem;
+}
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   14. Reveal states
+   Elements start hidden only once JS confirms it can animate them, so the page
+   is fully readable if the JS never runs.
+   -------------------------------------------------------------------------- */
+
+html.anim [data-reveal],
+html.anim [data-card],
+html.anim [data-section-num],
+html.anim [data-skill] {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Split headings hide per-word, not per-heading, so the words can stagger.
+   The heading itself must stay visible or the words would have nothing to show
+   inside. JS wraps each word in .word > span before this matters. */
+html.anim [data-split] .word > span {
+  display: inline-block;
+  will-change: transform;
+}
+html.anim [data-split] .word {
+  display: inline-block;
+  overflow: hidden;
+  /* Descenders (g, y, p) would be clipped by overflow:hidden without this. */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  vertical-align: top;
+}
+
+/* --------------------------------------------------------------------------
+   14b. Card depth
+   Desktop gets a cursor-following tilt; touch gets a scale + shadow lift on
+   press. Both are transform/opacity only.
+   -------------------------------------------------------------------------- */
+
+.card {
+  transform-style: preserve-3d;
+  transition: box-shadow 0.3s var(--ease);
+}
+.card[data-pressed='true'] {
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+}
+
+.btn,
+[data-magnetic] {
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   15. Breakpoints
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 768px) {
+  .topbar__nav {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  /* Two-up cards. The first two span the full row and get the larger type —
+     that is the whole visual hierarchy of the section. */
+  .work__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .card--featured {
+    grid-column: 1 / -1;
+  }
+  .card--featured .card__title {
+    font-size: clamp(2.5rem, 5.5vw, 4rem);
+  }
+  .card--featured .card__tagline {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+  }
+  /* Featured cards go two-column internally so a full-width row stays compact
+     instead of turning into a very tall block. */
+  .card--featured .card__detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .card--featured .card__body {
+    grid-row: span 2;
+    margin-bottom: 0;
+  }
+  .card--featured .card__link {
+    margin-top: 0.5rem;
+  }
+
+  /* ---------------------------------------------------------------------
+     Odd trailing card.
+
+     The grid draws its 1px separators by showing its own background through
+     the gaps. That means any cell WITHOUT a card in it paints a solid block
+     of --line — which is exactly the grey rectangle that appeared bottom-right
+     with an odd number of two-up cards (7 total: 2 full-width + 5 two-up).
+
+     Rather than patch the symptom, remove the empty cell: when the last card
+     would be left alone on its row, span it across both columns. With no
+     empty cell there is nothing for the background to show through.
+
+     `:last-child:nth-child(odd)` is a count test, not a position hardcode —
+     7 cards spans, 8 cards does not, and it needs no edit either way.
+
+     One assumption, stated so it is visible if it ever changes: the
+     full-width `.card--featured` cards come in pairs. Each consumes a whole
+     row, so an even number of them leaves total-parity equal to two-up-parity.
+     Today that is 2. If it ever becomes odd, switch the selector to
+     `:nth-child(odd of .card:not(.card--featured))`, which counts only the
+     two-up cards directly (Selectors 4; Chrome 111+, Safari 9+, Firefox 113+).
+     --------------------------------------------------------------------- */
+  .work__grid > .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+
+    /* Same wider internal layout the featured cards use, so a spanned card
+       reads as deliberate rather than as a stretched small one. */
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(2rem, 5vw, 4rem);
+    align-content: start;
+  }
+  .work__grid > .card:last-child:nth-child(odd) > .card__num,
+  .work__grid > .card:last-child:nth-child(odd) > .card__title,
+  .work__grid > .card:last-child:nth-child(odd) > .card__tagline {
+    grid-column: 1 / -1;
+  }
+  .work__grid > .card:last-child:nth-child(odd) > .card__title {
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+  .work__grid > .card:last-child:nth-child(odd) > .card__body {
+    grid-column: 1;
+    grid-row: span 2;
+    margin-bottom: 0;
+  }
+  .work__grid > .card:last-child:nth-child(odd) > .chips {
+    grid-column: 2;
+    margin-bottom: 1rem;
+  }
+  /* margin-top:auto is a flex trick; in grid it would push these to the
+     bottom of a stretched row instead of sitting under the chips. */
+  .work__grid > .card:last-child:nth-child(odd) > .card__link,
+  .work__grid > .card:last-child:nth-child(odd) > .card__meta {
+    grid-column: 2;
+    margin-top: 0;
+    align-self: start;
+  }
+
+  .certs__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Desktop: 1.75 viewports of hero. */
+  .hero {
+    height: 175dvh;
+  }
+
+  /* Hold the type in the empty dark column on the left, clear of the face.
+     The width cap is what stops "Indra Kiran" from running under the portrait
+     as the viewport grows. */
+  .hero__overlay {
+    right: auto;
+    max-width: min(42vw, 34rem);
+    bottom: clamp(7rem, 18vh, 11rem);
+  }
+  /* Desktop: the type sits in the empty left column, so a soft radial pool
+     reads better than a band across the whole bottom. */
+  .hero__overlay::before {
+    inset: -3.5rem -9rem -3rem -6rem;
+    background: radial-gradient(
+      ellipse 76% 66% at 24% 55%,
+      rgba(8, 8, 8, 0.95) 0%,
+      rgba(8, 8, 8, 0.89) 40%,
+      rgba(8, 8, 8, 0.62) 66%,
+      rgba(8, 8, 8, 0.2) 86%,
+      rgba(8, 8, 8, 0) 100%
+    );
+  }
+
+  .hero__title {
+    font-size: clamp(3.25rem, 6.6vw, 6rem);
+  }
+
+  .about__grid {
+    grid-template-columns: 1.35fr 1fr;
+    align-items: start;
+  }
+
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .skills__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .contact__list a {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 2rem;
+  }
+  .contact__label {
+    flex: 0 0 7rem;
+  }
+  .contact__list a:hover,
+  .contact__list a:focus-visible {
+    padding-left: 1.25rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .about__grid {
+    grid-template-columns: 1.6fr 1fr;
+    gap: 6rem;
+  }
+
+  .skills__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Four cert columns only once there is genuinely room for them. */
+  .certs__grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .card__body,
+  .about__lede p {
+    max-width: 56ch;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   16. Reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .hero__cue {
+    display: none;
+  }
+}
+
+/* Touch devices: no hover-only behaviour, no fake cursor. */
+@media (hover: none) {
+  html.has-cursor .cursor {
+    display: none;
+  }
+  html.has-cursor,
+  html.has-cursor a {
+    cursor: auto;
+  }
+}
