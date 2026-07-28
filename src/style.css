@@ -71,6 +71,39 @@
   --font-display: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
+  /* ------------------------------------------------------------------
+     TYPE SCALE
+
+     Every font-size on the page resolves to one of these. Retuning the
+     site's typography is an edit here, not a hunt through the file.
+
+     Steps are named by ROLE rather than by size, so a step can be
+     re-tuned without its name becoming a lie. Each is a clamp() with a
+     vw middle term, so type keeps scaling fluidly between 375px and
+     1440px rather than stepping at breakpoints.
+
+     The fixed-px steps at the small end are deliberate: below ~10px,
+     tracked uppercase labels stop being readable, so they do not scale
+     down with the viewport.
+     ------------------------------------------------------------------ */
+
+  --t-micro: 0.625rem;                            /* 10px  — group labels */
+  --t-label: 0.6875rem;                           /* 11px  — uppercase labels */
+  --t-label-lg: 0.75rem;                          /* 12px  — section index */
+  --t-small: clamp(0.75rem, 1.8vw, 0.8125rem);    /* meta, chips, footnotes */
+  --t-body: clamp(0.8125rem, 1.9vw, 0.875rem);    /* card copy, list copy */
+  --t-body-lg: clamp(0.9375rem, 2.2vw, 1.1875rem);/* the About lede */
+  --t-h4: clamp(0.9375rem, 2.7vw, 1.375rem);      /* feature titles */
+  --t-h3: clamp(1.125rem, 3.75vw, 1.75rem);       /* sub-headings */
+  --t-h2: clamp(1.375rem, 4.8vw, 2rem);           /* project card titles */
+  --t-h1: clamp(1.625rem, 5.6vw, 3.5rem);         /* section headings */
+  --t-display: clamp(2rem, 7.7vw, 4.875rem);      /* the contact statement */
+  --t-hero: clamp(2rem, 10vw, 3.25rem);           /* hero name (desktop retunes) */
+
+  --lh-tight: 0.98;
+  --lh-snug: 1.25;
+  --lh-body: 1.5;
+
   /* Fluid gutter: 24px at 375px, up to 80px on wide screens. */
   --gutter: clamp(1.5rem, 5vw, 5rem);
   --measure: 62ch;
@@ -110,7 +143,7 @@ body {
   color: var(--fg);
   font-family: var(--font-body);
   font-size: 1rem;
-  line-height: 1.6;
+  line-height: 1.55;
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -147,7 +180,7 @@ h2,
 h3 {
   font-family: var(--font-display);
   font-weight: 500;
-  line-height: 0.98;
+  line-height: var(--lh-tight);
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
@@ -171,7 +204,9 @@ h3 {
 }
 
 .card__body,
-.about__lede p {
+.about__lede p,
+.achievements li,
+.cert-feature__meta {
   text-wrap: pretty;
 }
 
@@ -209,7 +244,7 @@ strong {
   background: var(--accent);
   color: #0a0a0a;
   font-family: var(--font-display);
-  font-size: 0.875rem;
+  font-size: var(--t-small);
   font-weight: 600;
   letter-spacing: 0.02em;
   transform: translateY(-120%);
@@ -247,7 +282,7 @@ strong {
 
 .section__index {
   font-family: var(--font-display);
-  font-size: 0.8125rem;
+  font-size: var(--t-label-lg);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--faint);
@@ -255,7 +290,7 @@ strong {
 }
 
 .section__title {
-  font-size: clamp(2.25rem, 8vw, 5rem);
+  font-size: var(--t-h1);
   margin-bottom: clamp(2.5rem, 7vh, 5rem);
 }
 
@@ -400,7 +435,7 @@ html.has-cursor a {
 
 .topbar__mark {
   font-family: var(--font-display);
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
   font-weight: 600;
   letter-spacing: 0.22em;
 }
@@ -410,7 +445,7 @@ html.has-cursor a {
 }
 
 .topbar__nav a {
-  font-size: 0.8125rem;
+  font-size: var(--t-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--fg);
@@ -512,7 +547,7 @@ html.reduced-motion .hero {
 
 .hero__eyebrow {
   font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-size: var(--t-label);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--muted);
@@ -520,7 +555,7 @@ html.reduced-motion .hero {
 }
 
 .hero__title {
-  font-size: clamp(2.5rem, 12.5vw, 4rem);
+  font-size: var(--t-hero);
   font-weight: 500;
   letter-spacing: -0.04em;
   margin-bottom: 1.25rem;
@@ -530,7 +565,7 @@ html.reduced-motion .hero {
 }
 
 .hero__role {
-  font-size: clamp(0.9375rem, 2.4vw, 1.25rem);
+  font-size: clamp(0.8125rem, 1.95vw, 1rem);
   color: var(--fg);
   letter-spacing: 0.01em;
 }
@@ -582,7 +617,7 @@ html.reduced-motion .hero__roles {
   align-items: center;
   gap: 0.625rem;
   font-family: var(--font-display);
-  font-size: 0.625rem;
+  font-size: var(--t-micro);
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--muted);
@@ -612,8 +647,8 @@ html.reduced-motion .hero__roles {
 }
 
 .about__lede p {
-  font-size: clamp(1.0625rem, 2.6vw, 1.375rem);
-  line-height: 1.55;
+  font-size: var(--t-body-lg);
+  line-height: var(--lh-body);
   max-width: var(--measure);
   color: rgba(245, 245, 245, 0.88);
 }
@@ -627,7 +662,7 @@ html.reduced-motion .hero__roles {
 }
 .about__meta dt {
   font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-size: var(--t-label);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--faint);
@@ -636,7 +671,7 @@ html.reduced-motion .hero__roles {
   border-bottom: 1px solid var(--line);
 }
 .about__meta dd {
-  font-size: 0.9375rem;
+  font-size: var(--t-body);
   line-height: 1.7;
 }
 
@@ -657,7 +692,7 @@ html.reduced-motion .hero__roles {
 .stat__num {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 7vw, 3.75rem);
+  font-size: clamp(1.75rem, 5.2vw, 2.75rem);
   font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -667,7 +702,7 @@ html.reduced-motion .hero__roles {
 
 .stat__label {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--t-small);
   line-height: 1.45;
   color: var(--muted);
 }
@@ -698,34 +733,34 @@ html.reduced-motion .hero__roles {
 
 .card__num {
   font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-size: var(--t-label);
   letter-spacing: 0.2em;
   color: var(--accent);
   margin-bottom: 1.25rem;
 }
 
 .card__title {
-  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  font-size: var(--t-h2);
   margin-bottom: 0.625rem;
 }
 
 .card__tagline {
   font-family: var(--font-display);
-  font-size: clamp(0.875rem, 2.4vw, 1rem);
+  font-size: var(--t-small);
   color: var(--muted);
   margin-bottom: 1.25rem;
 }
 
 .card__body {
-  font-size: clamp(0.9375rem, 2.2vw, 1rem);
-  line-height: 1.62;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
   max-width: var(--measure);
   color: rgba(245, 245, 245, 0.82);
   margin-bottom: 1.5rem;
 }
 
 .card__meta {
-  font-size: 0.8125rem;
+  font-size: var(--t-small);
   color: var(--faint);
   letter-spacing: 0.02em;
   margin-top: auto;
@@ -747,7 +782,7 @@ html.reduced-motion .hero__roles {
   padding: 0.375rem 0.8125rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: var(--t-label);
   letter-spacing: 0.03em;
   color: var(--muted);
   white-space: nowrap;
@@ -761,7 +796,7 @@ html.reduced-motion .hero__roles {
   margin-top: auto;
   padding: 0.75rem 0;
   font-family: var(--font-display);
-  font-size: 0.8125rem;
+  font-size: var(--t-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--line-strong);
@@ -792,7 +827,7 @@ html.reduced-motion .hero__roles {
   gap: 0.75rem;
   min-height: 44px;
   font-family: var(--font-display);
-  font-size: clamp(1rem, 3vw, 1.25rem);
+  font-size: clamp(0.875rem, 2.4vw, 1.0625rem);
   letter-spacing: -0.01em;
   border-bottom: 1px solid var(--line-strong);
   transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
@@ -821,21 +856,21 @@ html.reduced-motion .hero__roles {
 }
 .cert-feature__label {
   font-family: var(--font-display);
-  font-size: 0.6875rem;
+  font-size: var(--t-micro);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--accent);
   margin-bottom: 1rem;
 }
 .cert-feature__title {
-  font-size: clamp(1.125rem, 3.4vw, 1.75rem);
-  line-height: 1.25;
+  font-size: var(--t-h4);
+  line-height: var(--lh-snug);
   margin-bottom: 1rem;
   max-width: 46ch;
 }
 .cert-feature__meta {
-  font-size: 0.875rem;
-  line-height: 1.6;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
   color: var(--muted);
   max-width: 60ch;
 }
@@ -863,12 +898,12 @@ html.reduced-motion .hero__roles {
 
 .cert__name {
   font-family: var(--font-display);
-  font-size: 0.9375rem;
+  font-size: var(--t-body);
   line-height: 1.3;
   letter-spacing: -0.01em;
 }
 .cert__issuer {
-  font-size: 0.75rem;
+  font-size: var(--t-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--faint);
@@ -887,7 +922,7 @@ html.reduced-motion .hero__roles {
   gap: 0.3125rem;
   min-height: 32px;
   font-family: var(--font-display);
-  font-size: 0.6875rem;
+  font-size: var(--t-micro);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent);
@@ -936,7 +971,7 @@ html.reduced-motion .hero__roles {
 .marquee__group span {
   padding-inline: clamp(1.25rem, 3vw, 2.5rem);
   font-family: var(--font-display);
-  font-size: clamp(1.125rem, 3vw, 1.75rem);
+  font-size: clamp(0.9375rem, 2.4vw, 1.375rem);
   letter-spacing: -0.02em;
   /* 4.98:1. The strip is aria-hidden decoration, but it is still readable text
      on screen, so it is held to the same AA bar as everything else. */
@@ -970,7 +1005,7 @@ html.reduced-motion .marquee__track {
 }
 
 .skillgroup__name {
-  font-size: 0.6875rem;
+  font-size: var(--t-micro);
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -987,13 +1022,13 @@ html.reduced-motion .marquee__track {
 }
 .skillgroup li {
   font-family: var(--font-display);
-  font-size: clamp(0.875rem, 2.2vw, 0.9375rem);
+  font-size: var(--t-body);
   letter-spacing: -0.005em;
   color: rgba(245, 245, 245, 0.9);
 }
 
 .skills__subhead {
-  font-size: clamp(1.5rem, 5vw, 2.25rem);
+  font-size: var(--t-h3);
   margin-top: clamp(4rem, 12vh, 8rem);
   margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
 }
@@ -1001,8 +1036,8 @@ html.reduced-motion .marquee__track {
 .achievements li {
   padding: 1.125rem 0;
   border-bottom: 1px solid var(--line);
-  font-size: clamp(0.9375rem, 2.2vw, 1.0625rem);
-  line-height: 1.55;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
   color: var(--muted);
 }
 .achievements strong {
@@ -1049,7 +1084,7 @@ html.reduced-motion .marquee__track {
 }
 
 .contact__title {
-  font-size: clamp(2.75rem, 11vw, 7rem);
+  font-size: var(--t-display);
   margin-bottom: clamp(2rem, 5vh, 3.25rem);
 }
 
@@ -1073,7 +1108,7 @@ html.reduced-motion .marquee__track {
 
 .contact__label {
   font-family: var(--font-display);
-  font-size: 0.6875rem;
+  font-size: var(--t-micro);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--faint);
@@ -1081,7 +1116,7 @@ html.reduced-motion .marquee__track {
 
 .contact__value {
   font-family: var(--font-display);
-  font-size: clamp(1.125rem, 5vw, 2rem);
+  font-size: clamp(0.9375rem, 4vw, 1.625rem);
   letter-spacing: -0.02em;
   word-break: break-word;
 }
@@ -1099,7 +1134,7 @@ html.reduced-motion .marquee__track {
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   font-family: var(--font-display);
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1132,7 +1167,7 @@ html.reduced-motion .marquee__track {
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
   justify-content: space-between;
-  font-size: 0.75rem;
+  font-size: var(--t-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1151,20 +1186,29 @@ html.anim [data-skill] {
   will-change: transform, opacity;
 }
 
-/* Split headings hide per-word, not per-heading, so the words can stagger.
-   The heading itself must stay visible or the words would have nothing to show
-   inside. JS wraps each word in .word > span before this matters. */
-html.anim [data-split] .word > span {
-  display: inline-block;
-  will-change: transform;
+/* Per-character 3D reveal. JS wraps each word in `.word` and each character in
+   `.char` inside it; the word wrapper is what keeps line breaking intact.
+
+   `perspective` lives on the heading so every character shares one vanishing
+   point — per-character perspective reads as noise rather than depth. */
+html.anim [data-split] {
+  perspective: 800px;
 }
 html.anim [data-split] .word {
   display: inline-block;
-  overflow: hidden;
-  /* Descenders (g, y, p) would be clipped by overflow:hidden without this. */
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
+  white-space: nowrap;
+  /* Descenders (g, y, p) get clipped without this pair; same approach the
+     word-level version used. */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
   vertical-align: top;
+}
+html.anim [data-split] .char {
+  display: inline-block;
+  /* Letters hinge on their top edge, so they flip down into place. */
+  transform-origin: 50% 0%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 /* --------------------------------------------------------------------------
@@ -1205,10 +1249,10 @@ html.anim [data-split] .word {
     grid-column: 1 / -1;
   }
   .card--featured .card__title {
-    font-size: clamp(2.5rem, 5.5vw, 4rem);
+    font-size: clamp(2rem, 4.4vw, 3.25rem);
   }
   .card--featured .card__tagline {
-    font-size: clamp(1rem, 2vw, 1.25rem);
+    font-size: clamp(0.875rem, 1.6vw, 1rem);
   }
   /* Featured cards go two-column internally so a full-width row stays compact
      instead of turning into a very tall block. */
@@ -1264,7 +1308,7 @@ html.anim [data-split] .word {
     grid-column: 1 / -1;
   }
   .work__grid > .card:last-child:nth-child(odd) > .card__title {
-    font-size: clamp(2rem, 4vw, 3rem);
+    font-size: clamp(1.625rem, 3.2vw, 2.375rem);
   }
   .work__grid > .card:last-child:nth-child(odd) > .card__body {
     grid-column: 1;
@@ -1316,7 +1360,7 @@ html.anim [data-split] .word {
   }
 
   .hero__title {
-    font-size: clamp(3.25rem, 6.6vw, 6rem);
+    font-size: clamp(2.625rem, 5.3vw, 4.75rem);
   }
 
   .about__grid {

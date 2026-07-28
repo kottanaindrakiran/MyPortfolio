@@ -220,14 +220,32 @@ function initHeroRoles(hero, holdUntil) {
 /* --------------------------------------------------------- split headings */
 
 /**
- * Wraps each word of a heading in `.word > span` and staggers the inner spans
- * up from behind the clipped wrapper. Words, not characters — per-character on
- * a 40-word page would be hundreds of elements for no extra legibility.
+ * Per-character 3D reveal on section headings.
  *
- * `<br>` is preserved so the About heading keeps its intended line break.
+ * Characters nest inside words: `.word > .char`. The word wrapper is what keeps
+ * line breaking intact — a flat list of character spans would let the browser
+ * break mid-word. `<br>` is preserved so the About heading keeps its two lines.
+ *
+ * Each character flips down from rotateX(-90deg) about its top edge. The
+ * perspective lives on the heading, so all characters share one vanishing point
+ * rather than each getting its own (which reads as noise, not depth).
+ *
+ * Accessibility: the heading gets an aria-label carrying the original string and
+ * the generated spans are aria-hidden, so assistive tech reads one sentence
+ * rather than spelling it out character by character.
+ *
+ * Applied to section headings only — never the hero name, body copy, project
+ * titles or skill items.
  */
+const CHAR_STAGGER = 0.025;
+const CHAR_DURATION = 0.6;
+
 function initSplitHeadings() {
   gsap.utils.toArray('[data-split]').forEach((heading) => {
+    /* Built from the child nodes rather than textContent, because textContent
+       joins across a <br> with no separator — "hold up" + "under real traffic"
+       became "hold upunder real traffic" in the accessible name. */
+    const words = [];
     const pieces = [];
 
     heading.childNodes.forEach((node) => {
@@ -237,22 +255,39 @@ function initSplitHeadings() {
       }
       const text = node.textContent;
       if (!text || !text.trim()) return;
+
       text.trim().split(/\s+/).forEach((word) => {
-        pieces.push(`<span class="word"><span>${word}</span></span>`);
+        words.push(word);
+        const chars = [...word]
+          .map((ch) => {
+            // Escape, and keep an nbsp from collapsing the way a space would.
+            const safe = ch
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;');
+            return `<span class="char">${safe}</span>`;
+          })
+          .join('');
+        pieces.push(`<span class="word">${chars}</span>`);
       });
     });
 
+    // Keep the readable string before the DOM is replaced.
+    heading.setAttribute('aria-label', words.join(' '));
     heading.innerHTML = pieces.join(' ');
+    heading.querySelectorAll('.word').forEach((w) => w.setAttribute('aria-hidden', 'true'));
 
-    const words = heading.querySelectorAll('.word > span');
-    if (!words.length) return;
+    const chars = heading.querySelectorAll('.char');
+    if (!chars.length) return;
 
-    gsap.set(words, { yPercent: 110 });
-    gsap.to(words, {
+    gsap.set(chars, { rotateX: -90, yPercent: 42, opacity: 0 });
+    gsap.to(chars, {
+      rotateX: 0,
       yPercent: 0,
-      duration: 0.8,
-      ease: 'power3.out',
-      stagger: 0.04,
+      opacity: 1,
+      duration: CHAR_DURATION,
+      ease: 'back.out(1.7)',
+      stagger: CHAR_STAGGER,
       scrollTrigger: { trigger: heading, start: 'top 88%', once: true },
     });
   });
